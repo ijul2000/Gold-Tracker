@@ -51,6 +51,7 @@ const CONFIG = {
     t.textContent = msg;
     t.classList.toggle('error', isError);
     t.classList.add('show');
+    if (isError && $('txDialog').open) showError(msg);
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
   }
@@ -240,6 +241,12 @@ const CONFIG = {
     weight: $('fWeight'), price: $('fPrice'), total: $('fTotal'), note: $('fNote')
   };
   const getType = () => document.querySelector('input[name="fType"]:checked').value;
+  const txDialog = $('txDialog');
+
+  $('openFormBtn').addEventListener('click', () => { resetForm(); txDialog.showModal(); });
+  $('closeDialogBtn').addEventListener('click', () => txDialog.close());
+  txDialog.addEventListener('click', (e) => { if (e.target === txDialog) txDialog.close(); });
+  txDialog.addEventListener('close', resetForm);
 
   function recalcTotal() {
     const w = parseFloat(f.weight.value), p = parseFloat(f.price.value);
@@ -259,7 +266,6 @@ const CONFIG = {
     f.date.value = todayISO();
     $('formTitle').textContent = 'Tambah transaksi';
     $('submitBtn').textContent = 'Simpan transaksi';
-    $('cancelEditBtn').hidden = true;
     showError('');
   }
   function showError(msg) { const e = $('formError'); e.textContent = msg; e.hidden = !msg; }
@@ -273,6 +279,7 @@ const CONFIG = {
     showError('');
 
     const editing = !!f.id.value;
+    $('submitBtn').disabled = true;
     const ok = await mutate({
       action: editing ? 'update' : 'add',
       id: f.id.value,
@@ -284,10 +291,11 @@ const CONFIG = {
       jumlah: t,
       catatan: f.note.value.trim()
     }, editing ? 'Transaksi dikemas kini' : 'Transaksi disimpan');
-    if (ok) resetForm();
+    $('submitBtn').disabled = false;
+    if (ok) txDialog.close();
   });
 
-  $('cancelEditBtn').addEventListener('click', resetForm);
+  $('cancelEditBtn').addEventListener('click', () => txDialog.close());
 
   $('txBody').addEventListener('click', async (ev) => {
     const btn = ev.target.closest('button[data-act]');
@@ -307,8 +315,7 @@ const CONFIG = {
       f.note.value = tx.catatan || '';
       $('formTitle').textContent = 'Ubah transaksi';
       $('submitBtn').textContent = 'Kemas kini transaksi';
-      $('cancelEditBtn').hidden = false;
-      $('txForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      txDialog.showModal();
     } else if (confirm(`Padam transaksi ${tx.jenis} ${gram(tx.berat)} pada ${fmtDate(tx.tarikh)}?`)) {
       mutate({ action: 'delete', id: tx.id }, 'Transaksi dipadam');
     }

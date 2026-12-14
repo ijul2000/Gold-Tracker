@@ -16,7 +16,27 @@ const CONFIG = {
   /* ---------- Format ---------- */
   const rm = (n) => 'RM ' + (Number(n) || 0).toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const gram = (n) => (Number(n) || 0).toLocaleString('en-MY', { maximumFractionDigits: 4 }) + ' g';
-  const fmtDate = (s) => { const p = String(s).split('-'); return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : s; };
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+
+  // Terima yyyy-mm-dd, atau teks panjang seperti "Mon Dec 14 2026 00:00:00 GMT+0800 (...)", dan pulangkan yyyy-mm-dd
+  function normDate(v) {
+    const s = String(v || '').trim();
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    const m = s.match(/^[A-Za-z]{3}\s+([A-Za-z]{3})\s+(\d{1,2})\s+(\d{4})/);
+    if (m && MONTHS.includes(m[1].toLowerCase())) {
+      return `${m[3]}-${pad2(MONTHS.indexOf(m[1].toLowerCase()) + 1)}-${pad2(m[2])}`;
+    }
+    const d = new Date(s);
+    return isNaN(d) ? s : `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+  }
+
+  // Paparan tarikh: "Mon Dec 14 2026"
+  function fmtDate(v) {
+    const p = normDate(v).split('-');
+    if (p.length !== 3) return String(v || '');
+    return new Date(+p[0], +p[1] - 1, +p[2]).toDateString();
+  }
   const todayISO = () => {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -37,33 +57,39 @@ const CONFIG = {
   const setLoading = (on) => { $('loader').hidden = !on; };
 
   /* ---------- API ---------- */
-  const isConfigured = () => /^https:\/\/script\.google\.com\//.test(CONFIG.API_URL);
+  const isConfigured = () => /^https:\/\/script\.google\.com\/.+\/exec/.test(CONFIG.API_URL);
 
-  async function apiGet() {
-    const url = `${CONFIG.API_URL}?action=list&token=${encodeURIComponent(CONFIG.TOKEN)}`;
-    const res = await fetch(url);
-    return handle(res);
-  }
+  const HELP = 'Tidak dapat capai Google Apps Script. Semak: (1) Web app dideploy dengan "Who has access: Anyone"; ' +
+    '(2) URL berakhir dengan /exec; (3) fungsi setup() sudah dijalankan sekali untuk beri kebenaran; ' +
+    '(4) selepas ubah code.gs, buat Manage deployments > Edit > New version.';
 
-  async function apiPost(payload) {
-    // text/plain mengelakkan preflight CORS yang tidak disokong Apps Script
-    const res = await fetch(CONFIG.API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ ...payload, token: CONFIG.TOKEN })
+  // JSONP: tiada masalah CORS dan berfungsi walaupun page dibuka dari fail (file://)
+  function jsonp(payload) {
+    return new Promise((resolve, reject) => {
+      const cb = '__gt_' + Date.now() + '_' + Math.floor(Math.random() * 1e6);
+      const s = document.createElement('script');
+      let done = false, timer;
+      const cleanup = () => { done = true; clearTimeout(timer); delete window[cb]; s.remove(); };
+      timer = setTimeout(() => { if (!done) { cleanup(); reject(new Error(HELP)); } }, 20000);
+      window[cb] = (json) => {
+        cleanup();
+        if (json && json.ok) resolve(json);
+        else reject(new Error((json && json.error) || 'Permintaan gagal'));
+      };
+      s.onerror = () => { if (!done) { cleanup(); reject(new Error(HELP)); } };
+      const q = new URLSearchParams({ callback: cb, token: CONFIG.TOKEN, payload: JSON.stringify(payload) });
+      s.src = CONFIG.API_URL + '?' + q.toString();
+      document.head.appendChild(s);
     });
-    return handle(res);
   }
 
-  async function handle(res) {
-    const json = await res.json();
-    if (!json.ok) throw new Error(json.error || 'Permintaan gagal');
-    return json;
-  }
+  const apiGet = () => jsonp({ action: 'list' });
+  const apiPost = (payload) => jsonp(payload);
 
   function applyServerData(json) {
     state.tx = (json.data || []).map((t) => ({
       ...t,
+      tarikh: normDate(t.tarikh),
       berat: Number(t.berat),
       hargaPerGram: Number(t.hargaPerGram),
       jumlah: Number(t.jumlah)
@@ -192,12 +218,19 @@ const CONFIG = {
          <title>${esc(fmtDate(t.tarikh))} · ${esc(t.jenis)} · ${rm(t.hargaPerGram)}/g</title></circle>`).join('');
     const now = state.price
       ? `<line class="now-line" x1="${pad.l}" x2="${W - pad.r}" y1="${y(state.price)}" y2="${y(state.price)}"/>` : '';
-    const first = esc(fmtDate(sorted[0].tarikh)), last = esc(fmtDate(sorted[sorted.length - 1].tarikh));
+    // Label tarikh: maksimum 4, jarak sekata supaya tidak bertindih
+    const n = sorted.length;
+    const idx = [...new Set(n <= 4 ? sorted.map((_, i) => i) : [0, Math.round((n - 1) / 3), Math.round((2 * (n - 1)) / 3), n - 1])];
+    const ticks = idx.map((i, k) => {
+      const isFirst = k === 0, isLast = k === idx.length - 1;
+      const tx = isFirst ? pad.l : isLast ? W - pad.r : x(i);
+      const anchor = isFirst ? 'start' : isLast ? 'end' : 'middle';
+      return `<text class="axis-text" x="${tx.toFixed(1)}" y="${H - 8}" text-anchor="${anchor}">${esc(fmtDate(sorted[i].tarikh))}</text>`;
+    }).join('');
 
     host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">
       ${g}${now}<path class="series" d="${line}"/>${pts}
-      <text class="axis-text" x="${pad.l}" y="${H - 8}">${first}</text>
-      <text class="axis-text" x="${W - pad.r}" y="${H - 8}" text-anchor="end">${last}</text>
+      ${ticks}
     </svg>`;
   }
 

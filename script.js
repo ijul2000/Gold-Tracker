@@ -3,7 +3,7 @@
    Letak URL Web App Google Apps Script anda di bawah.
    ========================================================== */
 const CONFIG = {
-  API_URL: 'PASTE_WEB_APP_URL_HERE', // contoh: https://script.google.com/macros/s/XXXX/exec
+  API_URL: 'https://script.google.com/macros/s/AKfycbxyxDmfsucyPM9C-WGoliHo-U1LbQy1Txsa8GWggGH_siAsA1w5d2LVDFF4Y68oDw4T/exec', // contoh: https://script.google.com/macros/s/XXXX/exec
   TOKEN: ''                          // mesti sama dengan TOKEN dalam code.gs (kosongkan jika tidak guna)
 };
 

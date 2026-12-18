@@ -24,19 +24,21 @@
 
 * { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; overflow-x: hidden; }
 
 body {
   margin: 0;
-  font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  font-size: 15px;
-  line-height: 1.55;
+  overflow-x: hidden;
+  min-width: 0;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
   color: var(--ink);
   background: var(--cream);
 }
 
-h1, h2 { font-family: 'Playfair Display', Georgia, serif; margin: 0; }
-h2 { font-size: 1.2rem; color: var(--maroon-800); margin-bottom: 1rem; }
+h1, h2 { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; margin: 0; }
+h2 { font-size: 1.05rem; font-weight: 700; color: var(--maroon-800); margin-bottom: .9rem; }
 
 .wrap { width: min(1120px, 100% - 2rem); margin-inline: auto; }
 .muted { color: var(--muted); }
@@ -61,7 +63,7 @@ small.muted { display: block; margin-top: .35rem; font-size: .78rem; }
 }
 .brand { display: flex; align-items: center; gap: .9rem; }
 .brand-mark { width: 46px; height: 46px; color: var(--gold); flex: none; }
-.brand h1 { font-size: 1.6rem; color: var(--gold-light); letter-spacing: .02em; line-height: 1.1; }
+.brand h1 { font-size: 1.35rem; font-weight: 800; color: var(--gold-light); letter-spacing: .02em; line-height: 1.1; }
 .brand p { margin: .15rem 0 0; font-size: .82rem; color: #e8c9a8; }
 
 /* ---------- Buttons ---------- */
@@ -127,9 +129,9 @@ small.muted { display: block; margin-top: .35rem; font-size: .78rem; }
   background: linear-gradient(135deg, #fff9e6, #fff);
   border-top-width: 4px;
 }
-.stat-main .stat-value { font-size: 2.3rem; color: var(--maroon-700); }
+.stat-main .stat-value { font-size: 1.9rem; color: var(--maroon-700); }
 .stat-label { font-size: .78rem; color: var(--muted); }
-.stat-value { font-family: 'Playfair Display', Georgia, serif; font-size: 1.35rem; font-weight: 700; color: var(--maroon-800); line-height: 1.25; }
+.stat-value { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 1.1rem; font-weight: 700; color: var(--maroon-800); line-height: 1.25; }
 .stat-sub { font-size: .8rem; color: var(--muted); }
 .profit { color: var(--profit) !important; }
 .loss { color: var(--loss) !important; }
@@ -163,7 +165,7 @@ small.muted { display: block; margin-top: .35rem; font-size: .78rem; }
 
 /* ---------- Form ---------- */
 .seg {
-  display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 1rem;
+  position: relative; display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 1rem;
   border: 1px solid var(--gold-dark); border-radius: 8px; overflow: hidden;
 }
 .seg input { position: absolute; opacity: 0; pointer-events: none; }
@@ -189,7 +191,7 @@ small.muted { display: block; margin-top: .35rem; font-size: .78rem; }
 /* ---------- Chart ---------- */
 .chart svg { width: 100%; height: auto; display: block; }
 .chart .grid-line { stroke: var(--line); stroke-width: 1; }
-.chart .axis-text { fill: var(--muted); font-size: 11px; font-family: 'Poppins', sans-serif; }
+.chart .axis-text { fill: var(--muted); font-size: 11px; font-family: 'Plus Jakarta Sans', sans-serif; }
 .chart .series { fill: none; stroke: var(--gold-dark); stroke-width: 2; stroke-linejoin: round; }
 .chart .now-line { stroke: var(--red); stroke-width: 1.5; stroke-dasharray: 6 4; }
 .chart .pt-buy { fill: var(--gold); stroke: var(--maroon-800); stroke-width: 1.5; }
@@ -205,7 +207,7 @@ small.muted { display: block; margin-top: .35rem; font-size: .78rem; }
 /* ---------- Table ---------- */
 .card-table { padding-bottom: .6rem; }
 .table-scroll { overflow-x: auto; margin: 0 -.3rem; }
-table { width: 100%; border-collapse: collapse; min-width: 760px; font-size: .88rem; }
+table { width: 100%; border-collapse: collapse; min-width: 760px; font-size: .82rem; }
 th {
   text-align: left; font-weight: 600; font-size: .78rem; color: var(--gold-light);
   background: var(--maroon-800); padding: .65rem .8rem; white-space: nowrap;
@@ -235,13 +237,13 @@ tbody tr:hover { background: #fffaf0; }
 .site-footer { margin-top: 2rem; padding: 1.4rem 0; text-align: center; font-size: .8rem; color: var(--muted); border-top: 1px solid var(--line); }
 
 .toast {
-  position: fixed; left: 50%; bottom: 1.5rem; transform: translate(-50%, 20px);
+  position: fixed; left: 0; right: 0; margin-inline: auto; width: fit-content; bottom: 1.5rem; transform: translateY(20px);
   background: var(--maroon-900); color: var(--gold-light); border: 1px solid var(--gold);
   padding: .7rem 1.2rem; border-radius: 8px; font-size: .9rem;
   opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 60;
   max-width: calc(100% - 2rem);
 }
-.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast.show { opacity: 1; transform: translateY(0); }
 .toast.error { background: var(--red-dark); color: #fff; border-color: #fff; }
 
 .loader {
@@ -271,4 +273,71 @@ tbody tr:hover { background: #fffaf0; }
 }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation-duration: 2s !important; }
+}
+
+
+/* ==========================================================
+   Mobile — paparan telefon
+   ========================================================== */
+.wrap { min-width: 0; }
+main, section, .card, .stat { min-width: 0; }
+
+@media (max-width: 640px) {
+  body { font-size: 13px; }
+  .wrap { width: calc(100% - 1.5rem); }
+  h2 { font-size: 1rem; }
+
+  .header-inner { padding: .8rem 0; }
+  .brand { gap: .6rem; min-width: 0; }
+  .brand-mark { width: 34px; height: 34px; }
+  .brand h1 { font-size: 1.15rem; }
+  .brand p { font-size: .72rem; margin: 0; }
+  .btn-icon { width: 34px; height: 34px; }
+
+  .price-panel { padding: .9rem; margin: 1rem 0 .8rem; gap: .7rem; }
+  .price-panel h2 { font-size: 1rem; }
+  .price-form { width: 100%; gap: .4rem; }
+  .price-form input { flex: 1; width: auto; min-width: 0; font-size: 1rem; }
+  .price-form .btn { width: 100%; }
+
+  .stats { gap: .6rem; margin-bottom: 1rem; }
+  .stat { padding: .7rem .8rem; }
+  .stat-label { font-size: .7rem; }
+  .stat-value { font-size: 1rem; word-break: break-word; }
+  .stat-main .stat-value { font-size: 1.6rem; }
+  .stat-sub { font-size: .72rem; }
+
+  .card { padding: 1rem .9rem; }
+  .btn { font-size: .85rem; padding: .55rem .9rem; }
+
+  .modal { width: calc(100% - 1.2rem); }
+  .modal-body { padding: 1rem; }
+  .field input, .field select { font-size: 16px; } /* elak iOS zoom masuk bila taip */
+
+  /* Jadual jadi kad — tiada skrol ke tepi */
+  .table-scroll { overflow: visible; margin: 0; }
+  table { min-width: 0; display: block; }
+  thead { display: none; }
+  tbody { display: block; }
+  tbody tr {
+    display: block; margin-bottom: .7rem; padding: .35rem .85rem;
+    background: var(--paper); border: 1px solid var(--line);
+    border-left: 4px solid var(--gold); border-radius: 10px;
+  }
+  tbody tr:hover { background: var(--paper); }
+  td {
+    display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+    padding: .38rem 0; border-bottom: 1px dashed var(--line);
+    text-align: right; font-size: .82rem;
+  }
+  td::before {
+    content: attr(data-label); flex: none; text-align: left;
+    font-size: .72rem; color: var(--muted); font-weight: 500;
+  }
+  td.num { white-space: normal; }
+  td.note-cell { max-width: none; white-space: normal; overflow: visible; }
+  td.actions-cell { border-bottom: 0; padding-top: .5rem; justify-content: flex-end; }
+  td.actions-cell::before { content: none; }
+  .row-actions { width: 100%; justify-content: flex-end; }
+  .link-btn { font-size: .85rem; padding: .35rem .7rem; border: 1px solid var(--line); }
 }

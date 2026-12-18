@@ -341,3 +341,23 @@ main, section, .card, .stat { min-width: 0; }
   .row-actions { width: 100%; justify-content: flex-end; }
   .link-btn { font-size: .85rem; padding: .35rem .7rem; border: 1px solid var(--line); }
 }
+
+
+/* ==========================================================
+   Pembetulan: paparan terkecil & terletak di kiri
+   Punca: elemen .sr-only (position:absolute) dalam jadual lebar 760px
+   tiada induk 'relative', jadi ia melebarkan keseluruhan halaman
+   (~790px) dan browser telefon zoom-out untuk muatkan. 
+   ========================================================== */
+html, body { width: 100%; max-width: 100%; overflow-x: hidden; overflow-x: clip; }
+body { position: relative; }
+.table-scroll, .price-form, .seg, .site-header { position: relative; }
+.table-scroll { max-width: 100%; contain: paint; }
+.sr-only { clip-path: inset(50%); left: 0; top: 0; }
+
+@media (max-width: 640px) {
+  .wrap { width: 100%; padding-inline: .75rem; }
+  .site-header .wrap { padding-inline: .9rem; }
+  main.wrap { padding-bottom: 1.5rem; }
+  .price-panel, .stats, .card { width: 100%; }
+}

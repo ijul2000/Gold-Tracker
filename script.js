@@ -177,14 +177,14 @@ const CONFIG = {
     $('emptyState').hidden = rows.length > 0;
     $('txBody').innerHTML = rows.map((t) => `
       <tr>
-        <td>${esc(fmtDate(t.tarikh))}</td>
-        <td><span class="tag ${t.jenis === 'Beli' ? 'tag-beli' : 'tag-jual'}">${esc(t.jenis)}</span></td>
-        <td>${esc(t.produk)}</td>
-        <td class="num">${gram(t.berat)}</td>
-        <td class="num">${rm(t.hargaPerGram)}</td>
-        <td class="num">${rm(t.jumlah)}</td>
-        <td class="note-cell" title="${esc(t.catatan)}">${esc(t.catatan)}</td>
-        <td><div class="row-actions">
+        <td data-label="Tarikh">${esc(fmtDate(t.tarikh))}</td>
+        <td data-label="Jenis"><span class="tag ${t.jenis === 'Beli' ? 'tag-beli' : 'tag-jual'}">${esc(t.jenis)}</span></td>
+        <td data-label="Produk">${esc(t.produk)}</td>
+        <td class="num" data-label="Berat">${gram(t.berat)}</td>
+        <td class="num" data-label="RM / g">${rm(t.hargaPerGram)}</td>
+        <td class="num" data-label="Jumlah">${rm(t.jumlah)}</td>
+        <td class="note-cell" data-label="Catatan" title="${esc(t.catatan)}">${esc(t.catatan)}</td>
+        <td class="actions-cell"><div class="row-actions">
           <button class="link-btn" data-act="edit" data-id="${esc(t.id)}" type="button">Ubah</button>
           <button class="link-btn danger" data-act="del" data-id="${esc(t.id)}" type="button">Padam</button>
         </div></td>
@@ -197,7 +197,7 @@ const CONFIG = {
       host.innerHTML = '<div class="chart-empty">Carta akan muncul selepas anda merekod sekurang-kurangnya dua transaksi.</div>';
       return;
     }
-    const W = 600, H = 240, pad = { l: 56, r: 14, t: 14, b: 28 };
+    const W = Math.max(300, Math.round(host.clientWidth || 600)), narrow = W < 480, H = narrow ? 210 : 240, pad = { l: narrow ? 40 : 56, r: 12, t: 14, b: 28 };
     const vals = sorted.map((t) => t.hargaPerGram);
     if (state.price) vals.push(state.price);
     let min = Math.min(...vals), max = Math.max(...vals);
@@ -221,7 +221,7 @@ const CONFIG = {
       ? `<line class="now-line" x1="${pad.l}" x2="${W - pad.r}" y1="${y(state.price)}" y2="${y(state.price)}"/>` : '';
     // Label tarikh: maksimum 4, jarak sekata supaya tidak bertindih
     const n = sorted.length;
-    const idx = [...new Set(n <= 4 ? sorted.map((_, i) => i) : [0, Math.round((n - 1) / 3), Math.round((2 * (n - 1)) / 3), n - 1])];
+    const idx = [...new Set(n <= (narrow ? 3 : 4) ? sorted.map((_, i) => i) : narrow ? [0, Math.round((n - 1) / 2), n - 1] : [0, Math.round((n - 1) / 3), Math.round((2 * (n - 1)) / 3), n - 1])];
     const ticks = idx.map((i, k) => {
       const isFirst = k === 0, isLast = k === idx.length - 1;
       const tx = isFirst ? pad.l : isLast ? W - pad.r : x(i);
@@ -329,6 +329,13 @@ const CONFIG = {
   });
   $('priceInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('savePriceBtn').click(); });
   $('refreshBtn').addEventListener('click', load);
+
+  /* ---------- Lukis semula carta bila saiz skrin berubah ---------- */
+  let rzTimer, lastW = window.innerWidth;
+  window.addEventListener('resize', () => {
+    clearTimeout(rzTimer);
+    rzTimer = setTimeout(() => { if (window.innerWidth !== lastW) { lastW = window.innerWidth; renderChart(compute().sorted); } }, 150);
+  });
 
   /* ---------- Mula ---------- */
   f.date.value = todayISO();

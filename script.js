@@ -243,6 +243,27 @@ const CONFIG = {
   const getType = () => document.querySelector('input[name="fType"]:checked').value;
   const txDialog = $('txDialog');
 
+  // Bekukan latar belakang bila modal dibuka (berfungsi di iOS Safari juga)
+  let lockY = 0;
+  const lockScroll = () => {
+    if (document.body.classList.contains('modal-open')) return;
+    lockY = window.scrollY || document.documentElement.scrollTop || 0;
+    document.body.style.top = `-${lockY}px`;
+    document.documentElement.classList.add('modal-open');
+    document.body.classList.add('modal-open');
+  };
+  const unlockScroll = () => {
+    if (!document.body.classList.contains('modal-open')) return;
+    document.documentElement.classList.remove('modal-open');
+    document.body.classList.remove('modal-open');
+    document.body.style.top = '';
+    window.scrollTo(0, lockY);
+  };
+  const nativeShowModal = txDialog.showModal.bind(txDialog);
+  txDialog.showModal = () => { lockScroll(); nativeShowModal(); };
+  txDialog.addEventListener('close', unlockScroll);
+  txDialog.addEventListener('cancel', () => setTimeout(unlockScroll, 0));
+
   $('openFormBtn').addEventListener('click', () => { resetForm(); txDialog.showModal(); });
   $('closeDialogBtn').addEventListener('click', () => txDialog.close());
   txDialog.addEventListener('click', (e) => { if (e.target === txDialog) txDialog.close(); });
